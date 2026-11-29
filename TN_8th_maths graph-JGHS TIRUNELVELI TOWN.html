@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>தமிழ்நாடு அரசு 8-ஆம் வகுப்பு கணிதம் - வரைபடம் பயிற்சி | TN 8th Maths Graph Tutor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <!-- html2canvas for PDF/Image Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@300;400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', 'Mukta Malar', sans-serif;
+            background-color: #f0f4f8;
+        }
+
+        .graph-paper-bg {
+            background-color: #eef9f6;
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.15) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .pulse-btn {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        /* Custom scrollbar for modern feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-emerald-600 p-2.5 rounded-xl shadow-md font-bold text-xl">
+                    <i class="fa-solid me-1 fa-chart-line"></i> 8
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl leading-tight" id="app-title">தமிழ்நாடு சமச்சீர் கல்வி - 8ஆம் வகுப்பு கணிதம்</h1>
+                    <p class="text-xs text-emerald-100" id="app-subtitle">இயற்கணிதம்: நேரியல் சமன்பாடுகளின் வரைபடம் (Graph of Linear Equations)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <!-- Score & Badge display -->
+                <div class="bg-emerald-800/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-emerald-400/30 flex items-center space-x-2 text-sm">
+                    <span class="text-amber-300 font-bold"><i class="fa-solid fa-star me-1"></i><span id="star-count">0</span></span>
+                    <span class="text-emerald-200">|</span>
+                    <span class="text-white font-semibold" id="score-text">மதிப்பெண்: <span id="score-value" class="text-yellow-300 font-bold">0</span></span>
+                </div>
+
+                <!-- Language Toggle Button -->
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" class="bg-white/20 hover:bg-white/30 text-white border border-white/40 px-3 py-1.5 rounded-lg text-sm font-semibold transition flex items-center space-x-1">
+                    <i class="fa-solid fa-language text-lg"></i>
+                    <span id="lang-btn-label">English</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Sidebar / Problem Selector (Cols 3) -->
+        <aside class="lg:col-span-3 space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+                <h2 class="font-bold text-slate-700 text-base mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-list-check me-2 text-emerald-600"></i><span data-key="select_problem">வினாக்கள் (Select Question)</span></span>
+                    <span class="text-xs font-normal text-slate-500" id="progress-indicator">0/9 Finished</span>
+                </h2>
+
+                <div class="space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto pr-1" id="problem-list">
+                    <!-- Dynamic problem buttons generated via JS -->
+                </div>
+            </div>
+
+            <!-- Gamification & Stats Card -->
+            <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl shadow-md p-4 text-white">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-bold text-sm" data-key="badge_title">உங்களின் திறமை (Badges)</h3>
+                    <i class="fa-solid fa-award text-xl text-amber-200"></i>
+                </div>
+                <div class="flex items-center space-x-3 bg-black/20 p-2.5 rounded-xl">
+                    <div id="badge-icon" class="text-3xl">🌱</div>
+                    <div>
+                        <p class="font-bold text-sm" id="badge-name">ஆரம்ப நிலையாளர் (Beginner)</p>
+                        <p class="text-xs text-amber-100" id="badge-desc">வரைபடம் பயில தொடங்குக!</p>
+                    </div>
+                </div>
+                <button onclick="downloadReportCard()" class="w-full mt-3 bg-white text-orange-700 font-bold py-2 px-3 rounded-xl hover:bg-orange-50 text-xs shadow transition flex items-center justify-center space-x-1">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span data-key="btn_download_report">மதிப்பீட்டு சான்றிதழ் பதிவிறக்கு</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area (Cols 9) -->
+        <section class="lg:col-span-9 space-y-5">
+
+            <!-- Question Info Box -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-slate-100 text-9xl font-black select-none pointer-events-none" id="q-bg-num">
+                    3.44
+                </div>
+
+                <div class="relative z-10">
+                    <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+                        <span id="q-category" class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-1 rounded-md">
+                            எடுத்துக்காட்டு 3.44 (Example 3.44)
+                        </span>
+                        <div class="flex space-x-2">
+                            <button onclick="showFormulaHint()" class="text-xs text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-md font-medium border border-indigo-200 flex items-center">
+                                <i class="fa-solid fa-lightbulb me-1 text-amber-500"></i>
+                                <span data-key="hint_btn">குறிப்பு (Hint)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2 id="q-title" class="text-lg md:text-xl font-bold text-slate-800 mb-1">
+                        y = 2x என்ற நேரியல் சமன்பாட்டிற்கு வரைபடம் வரைக.
+                    </h2>
+                    <p id="q-desc" class="text-sm text-slate-600">
+                        (Draw the graph for the linear equation y = 2x)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Workflow Steps Tab Header -->
+            <div class="flex border-b border-slate-200 bg-white rounded-xl shadow-sm overflow-hidden p-1 gap-1">
+                <button id="tab-btn-1" onclick="switchStep(1)" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-bold flex items-center justify-center space-x-2 transition bg-emerald-600 text-white">
+                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">1</span>
+                    <span data-key="step1_tab">1. அட்டவணை (Table)</span>
+                </button>
+                <button id="tab-btn-2" onclick="switchStep(2)" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-bold flex items-center justify-center space-x-2 transition text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">2</span>
+                    <span data-key="step2_tab">2. புள்ளிகள் (Points)</span>
+                </button>
+                <button id="tab-btn-3" onclick="switchStep(3)" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-bold flex items-center justify-center space-x-2 transition text-slate-600 hover:bg-slate-100">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs">3</span>
+                    <span data-key="step3_tab">3. வரைபடம் (Graph Plot)</span>
+                </button>
+            </div>
+
+            <!-- STEP 1: TABLE CREATION CONTENT -->
+            <div id="step-1-container" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center">
+                        <span class="w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs me-2 font-bold">1</span>
+                        <span data-key="step1_title">படி 1: அட்டவணையை நிரப்புக (Fill the Table)</span>
+                    </h3>
+                    <span class="text-xs text-slate-500" data-key="step1_instruction">x மதிப்புகளுக்கு தகுந்த y மதிப்புகளை கணக்கிடுக.</span>
+                </div>
+
+                <p class="text-xs bg-slate-50 p-3 rounded-xl border border-slate-200 text-slate-600 leading-relaxed" id="step1-guide">
+                    சமன்பாடு: <b id="eq-display" class="text-emerald-700">y = 2x</b>. கீழே கொடுக்கப்பட்டுள்ள ஒவ்வொரு 'x' மதிப்பிற்கும் 'y' மதிப்பைக் கணக்கிட்டு உள்ளிடவும்.
+                </p>
+
+                <!-- Dynamic Table Container -->
+                <div class="overflow-x-auto py-2">
+                    <table class="w-full text-center border-collapse min-w-[500px]">
+                        <thead>
+                            <tr class="bg-emerald-50 text-emerald-900 border-b-2 border-emerald-200">
+                                <th class="p-3 border border-slate-200 font-bold w-24">x</th>
+                                <th class="p-3 border border-slate-200 font-medium">-2</th>
+                                <th class="p-3 border border-slate-200 font-medium">-1</th>
+                                <th class="p-3 border border-slate-200 font-medium">0</th>
+                                <th class="p-3 border border-slate-200 font-medium">1</th>
+                                <th class="p-3 border border-slate-200 font-medium">2</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-inputs-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Feedback Alert -->
+                <div id="table-feedback" class="hidden p-3 rounded-xl text-xs font-semibold flex items-center space-x-2"></div>
+
+                <div class="flex justify-end pt-2">
+                    <button onclick="validateTable()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition flex items-center space-x-2">
+                        <span data-key="btn_check_table">அட்டவணையை சரிபார் (Verify Table)</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: POINTS FORMATION CONTENT -->
+            <div id="step-2-container" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center">
+                        <span class="w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs me-2 font-bold">2</span>
+                        <span data-key="step2_title">படி 2: வரிசைச் சோடிப் புள்ளிகளை எழுதுக (Write Coordinate Points)</span>
+                    </h3>
+                </div>
+
+                <p class="text-xs bg-slate-50 p-3 rounded-xl border border-slate-200 text-slate-600 leading-relaxed" data-key="step2_guide">
+                    அட்டவணையில் கண்டறிந்த (x, y) மதிப்புகளை வரிசைச் சோடிகளாக (x, y) வடிவத்தில் எழுதுக.
+                </p>
+
+                <!-- Points List / Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3" id="points-input-grid">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Points Feedback Alert -->
+                <div id="points-feedback" class="hidden p-3 rounded-xl text-xs font-semibold flex items-center space-x-2"></div>
+
+                <div class="flex justify-between pt-2">
+                    <button onclick="switchStep(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm transition">
+                        <i class="fa-solid fa-arrow-left me-1"></i> <span data-key="btn_back">முந்தைய படி</span>
+                    </button>
+                    <button onclick="validatePoints()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition flex items-center space-x-2">
+                        <span data-key="btn_check_points">புள்ளிகளை சரிபார் (Verify Points)</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: GRAPH PLOTTING CONTENT -->
+            <div id="step-3-container" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center">
+                        <span class="w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs me-2 font-bold">3</span>
+                        <span data-key="step3_title">படி 3: வரைபடத் தாளில் புள்ளிகளைக் குறித்து கோடு வரைக</span>
+                    </h3>
+                    
+                    <div class="flex items-center space-x-2">
+                        <button onclick="resetGraphPlot()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-1.5 px-3 rounded-lg transition border border-slate-300">
+                            <i class="fa-solid fa-rotate-left me-1"></i> <span data-key="btn_reset_graph">மீட்டமை (Reset)</span>
+                        </button>
+                        <button onclick="toggleSolutionLine()" id="btn-toggle-sol" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold py-1.5 px-3 rounded-lg transition border border-amber-300">
+                            <i class="fa-solid fa-eye me-1"></i> <span data-key="btn_show_solution">தீர்வு கோடு காட்டு</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Verified Points Summary Bar -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-emerald-800 me-2" data-key="target_points_label">குறிக்க வேண்டிய புள்ளிகள்:</span>
+                        <span id="target-points-list" class="font-semibold text-emerald-900"></span>
+                    </div>
+                    <div class="text-xs font-bold text-emerald-700">
+                        <span data-key="plotted_count_label">குறிக்கப்பட்டவை:</span> <span id="plotted-count" class="text-emerald-900 font-extrabold">0/5</span>
+                    </div>
+                </div>
+
+                <!-- Graph Canvas Area -->
+                <div class="relative w-full overflow-hidden bg-slate-900 rounded-2xl shadow-inner flex flex-col items-center justify-center p-2">
+                    <!-- Scale Header Overlay -->
+                    <div class="w-full bg-slate-800/90 text-slate-200 text-xs py-1.5 px-3 rounded-t-xl border-b border-slate-700 flex justify-between items-center">
+                        <span class="font-medium text-emerald-400" id="scale-info">அளவுத்திட்டம்: X-அச்சு: 1 செ.மீ = 1 அலகு | Y-அச்சு: 1 செ.மீ = 1 அலகு</span>
+                        <span class="text-[11px] text-slate-400" data-key="click_to_plot_hint">வரைபடத்தாளில் கிளிக் செய்து புள்ளியைக் குறிக்கவும்</span>
+                    </div>
+
+                    <div class="relative w-full max-w-[650px] aspect-square my-2 flex justify-center items-center">
+                        <canvas id="graphCanvas" class="w-full h-full rounded-lg bg-emerald-95/90 cursor-crosshair touch-none"></canvas>
+                    </div>
+
+                    <!-- Coordinates Display Bar -->
+                    <div class="w-full bg-slate-800/90 text-slate-300 text-xs py-1.5 px-3 rounded-b-xl flex justify-between items-center">
+                        <div>
+                            <span>நகர்த்தி நிலை: </span>
+                            <span id="cursor-coord" class="font-mono text-yellow-400 font-bold">(0, 0)</span>
+                        </div>
+                        <div id="graph-status-msg" class="text-emerald-400 font-semibold text-xs">
+                            புள்ளிகளை வரிசையாகக் குறிக்கவும்.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Verification Button -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="switchStep(2)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm transition">
+                        <i class="fa-solid fa-arrow-left me-1"></i> <span data-key="btn_back">முந்தைய படி</span>
+                    </button>
+                    <button onclick="checkGraphCompletion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-lg hover:shadow-emerald-500/30 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span data-key="btn_complete_problem">வினாவை நிறைவு செய் (Complete)</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal: Solution & Hint Box -->
+    <div id="hint-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-800 text-base flex items-center">
+                    <i class="fa-solid fa-lightbulb text-amber-500 me-2 text-xl"></i>
+                    <span data-key="modal_hint_title">சமன்பாட்டு குறிப்பு & தீர்க்கும் வழி</span>
+                </h3>
+                <button onclick="closeModal('hint-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600" id="hint-modal-body">
+                <!-- Dynamic hint content -->
+            </div>
+            <div class="flex justify-end pt-2">
+                <button onclick="closeModal('hint-modal')" class="bg-emerald-600 text-white font-bold py-2 px-5 rounded-xl hover:bg-emerald-700 transition text-sm">
+                    புரிந்தது (Understand)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Celebration / Problem Complete -->
+    <div id="success-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border border-emerald-100">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner animate-bounce">
+                🎉
+            </div>
+            <div>
+                <h3 class="font-extrabold text-2xl text-slate-800" data-key="congrats_title">சிறப்பான செயல்!</h3>
+                <p class="text-sm text-slate-500 mt-1" data-key="congrats_sub">இந்த வரைபட வினாவை வெற்றிகரமாக முடித்துவிட்டீர்கள்!</p>
+            </div>
+            <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 space-y-2">
+                <div class="flex justify-between text-xs text-slate-600">
+                    <span data-key="earned_stars">கிடைத்த நட்சத்திரங்கள்:</span>
+                    <span class="font-bold text-amber-500"><i class="fa-solid fa-star me-1"></i>+3</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-600">
+                    <span data-key="earned_score">பெற்ற மதிப்பெண்:</span>
+                    <span class="font-bold text-emerald-700">+100 Points</span>
+                </div>
+            </div>
+            <button onclick="nextProblemOrClose()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-2xl shadow-lg transition flex items-center justify-center space-x-2">
+                <span data-key="btn_next_question">அடுத்த வினாவிற்குச் செல்</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Printable Report Card Container (Hidden until download) -->
+    <div id="report-card-hidden" class="fixed -left-[9999px] top-0 bg-white p-8 w-[800px] border-4 border-emerald-600 rounded-2xl space-y-6">
+        <div class="text-center border-b-2 border-emerald-500 pb-4">
+            <h1 class="text-2xl font-bold text-emerald-800">தமிழ்நாடு அரசு பள்ளி சமச்சீர் பாடத்திட்டம்</h1>
+            <h2 class="text-lg font-semibold text-slate-700">8-ஆம் வகுப்பு கணிதம் - வரைபட பயிற்சி மதிப்பீட்டுச் சான்றிதழ்</h2>
+            <p class="text-xs text-slate-500 mt-1">Mathematics Unit 3: Graph of Linear Equations Performance Summary</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-4 rounded-xl">
+            <div><b>தேதி (Date):</b> <span id="report-date"></span></div>
+            <div><b>மொத்த மதிப்பெண் (Score):</b> <span id="report-score" class="font-bold text-emerald-700"></span></div>
+            <div><b>ஈட்டிய நட்சத்திரங்கள் (Stars):</b> <span id="report-stars" class="font-bold text-amber-600"></span></div>
+            <div><b>திறன் நிலை (Badge):</b> <span id="report-badge" class="font-bold text-indigo-600"></span></div>
+        </div>
+        <div>
+            <h3 class="font-bold text-slate-800 mb-2 border-b pb-1">நிறைவு செய்த வினாக்களின் விபரம்:</h3>
+            <ul id="report-problems-list" class="space-y-1 text-xs text-slate-700"></ul>
+        </div>
+        <div class="pt-6 border-t flex justify-between items-center text-xs text-slate-400">
+            <span>சுய கற்றல் வரைபட தளம் - 8ஆம் வகுப்பு கணிதம்</span>
+            <span>ஆசிரியர் கையொப்பம் / மதிப்பீடு</span>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        /* ==========================================================================
+           1. BILINGUAL TRANSLATION DICTIONARY
+           ========================================================================== */
+        let currentLang = 'ta'; // Default Tamil
+
+        const translations = {
+            ta: {
+                app_title: "தமிழ்நாடு சமச்சீர் கல்வி - 8ஆம் வகுப்பு கணிதம்",
+                app_subtitle: "இயற்கணிதம்: நேரியல் சமன்பாடுகளின் வரைபடம் (Graph of Linear Equations)",
+                select_problem: "வினாக்கள்",
+                badge_title: "உங்களின் திறமை",
+                btn_download_report: "மதிப்பீட்டு சான்றிதழ் பதிவிறக்கு",
+                score_text: "மதிப்பெண்: ",
+                step1_tab: "1. அட்டவணை",
+                step2_tab: "2. புள்ளிகள்",
+                step3_tab: "3. வரைபடம்",
+                step1_title: "படி 1: அட்டவணையை நிரப்புக",
+                step1_instruction: "x மதிப்புகளுக்கு தகுந்த y மதிப்புகளை கணக்கிடுக.",
+                btn_check_table: "அட்டவணையை சரிபார்",
+                step2_title: "படி 2: வரிசைச் சோடிப் புள்ளிகளை எழுதுக",
+                step2_guide: "அட்டவணையில் கண்டறிந்த (x, y) மதிப்புகளை வரிசைச் சோடிகளாக (x, y) வடிவத்தில் எழுதுக.",
+                btn_check_points: "புள்ளிகளை சரிபார்",
+                btn_back: "முந்தைய படி",
+                step3_title: "படி 3: வரைபடத் தாளில் புள்ளிகளைக் குறித்து கோடு வரைக",
+                btn_reset_graph: "மீட்டமை",
+                btn_show_solution: "தீர்வு கோடு காட்டு",
+                target_points_label: "குறிக்க வேண்டிய புள்ளிகள்:",
+                plotted_count_label: "குறிக்கப்பட்டவை:",
+                click_to_plot_hint: "வரைபடத்தாளில் கிளிக் செய்து புள்ளியைக் குறிக்கவும்",
+                btn_complete_problem: "வினாவை நிறைவு செய்",
+                hint_btn: "குறிப்பு",
+                modal_hint_title: "சமன்பாட்டு குறிப்பு & தீர்க்கும் வழி",
+                congrats_title: "சிறப்பான செயல்!",
+                congrats_sub: "இந்த வரைபட வினாவை வெற்றிகரமாக முடித்துவிட்டீர்கள்!",
+                earned_stars: "கிடைத்த நட்சத்திரங்கள்:",
+                earned_score: "பெற்ற மதிப்பெண்:",
+                btn_next_question: "அடுத்த வினாவிற்குச் செல்"
+            },
+            en: {
+                app_title: "TN Samacheer Kalvi - Class 8 Mathematics",
+                app_subtitle: "Algebra: Graph of Linear Equations (Section 3.44, 3.45 & Ex 3.9)",
+                select_problem: "Select Question",
+                badge_title: "Your Achievements",
+                btn_download_report: "Download Summary Report",
+                score_text: "Score: ",
+                step1_tab: "1. Table",
+                step2_tab: "2. Points",
+                step3_tab: "3. Graph Plot",
+                step1_title: "Step 1: Fill the Values Table",
+                step1_instruction: "Calculate y-values for each given x-value.",
+                btn_check_table: "Verify Table",
+                step2_title: "Step 2: Form Ordered Coordinate Pairs",
+                step2_guide: "Write the (x, y) values from the table as ordered pairs.",
+                btn_check_points: "Verify Points",
+                btn_back: "Back",
+                step3_title: "Step 3: Plot Points & Draw Line on Graph Sheet",
+                btn_reset_graph: "Reset Plot",
+                btn_show_solution: "Show Solution Line",
+                target_points_label: "Points to Plot:",
+                plotted_count_label: "Plotted:",
+                click_to_plot_hint: "Click/Tap on the grid to plot points",
+                btn_complete_problem: "Complete Question",
+                hint_btn: "Hint",
+                modal_hint_title: "Equation Hint & Solution Guide",
+                congrats_title: "Great Job!",
+                congrats_sub: "You have successfully solved this linear graph problem!",
+                earned_stars: "Stars Earned:",
+                earned_score: "Score Earned:",
+                btn_next_question: "Proceed to Next Question"
+            }
+        };
+
+        /* ==========================================================================
+           2. QUESTION DATABASE (TN 8th Maths Samacheer Sec 3.44, 3.45, Ex 3.9 Q4-Q10)
+           ========================================================================== */
+        const xDefault = [-2, -1, 0, 1, 2];
+
+        const problemsData = [
+            {
+                id: "ex_3_44",
+                category_ta: "எடுத்துக்காட்டு 3.44",
+                category_en: "Example 3.44",
+                title_ta: "y = 2x என்ற நேரியல் சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for the linear equation y = 2x.",
+                desc_ta: "y = 2x இல் x=-2, -1, 0, 1, 2 என பிரதியிட்டு y காண்க.",
+                desc_en: "Substitute x=-2, -1, 0, 1, 2 in y = 2x to find y.",
+                calc: (x) => 2 * x,
+                hint_ta: "x = -2 எனில், y = 2(-2) = -4.<br>x = 0 எனில், y = 2(0) = 0.<br>x = 2 எனில், y = 2(2) = 4.",
+                hint_en: "When x = -2, y = 2(-2) = -4.<br>When x = 0, y = 2(0) = 0.<br>When x = 2, y = 2(2) = 4.",
+                xRange: [-5, 5],
+                yRange: [-6, 6]
+            },
+            {
+                id: "ex_3_45",
+                category_ta: "எடுத்துக்காட்டு 3.45",
+                category_en: "Example 3.45",
+                title_ta: "y = 4x - 1 என்ற நேரியல் சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for the linear equation y = 4x - 1.",
+                desc_ta: "y = 4x - 1 சமன்பாட்டிற்கு அட்டவணை தயாரித்து வரைபடம் வரைக.",
+                desc_en: "Prepare table and plot graph for y = 4x - 1.",
+                calc: (x) => 4 * x - 1,
+                hint_ta: "x = -1 எனில், y = 4(-1) - 1 = -4 - 1 = -5.<br>x = 0 எனில், y = 4(0) - 1 = -1.<br>x = 1 எனில், y = 4(1) - 1 = 3.",
+                hint_en: "When x = -1, y = 4(-1) - 1 = -5.<br>When x = 0, y = -1.<br>When x = 1, y = 3.",
+                xRange: [-3, 3],
+                yRange: [-10, 10]
+            },
+            {
+                id: "ex_3_9_q4",
+                category_ta: "பயிற்சி 3.9 - வினா 4",
+                category_en: "Exercise 3.9 - Q4",
+                title_ta: "y = 3x + 1 என்ற சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for the equation y = 3x + 1.",
+                desc_ta: "y = 3x + 1 நேரியல் சமன்பாட்டிற்குரிய புள்ளிகளைக் கண்டறிக.",
+                desc_en: "Find ordered pairs for the linear equation y = 3x + 1.",
+                calc: (x) => 3 * x + 1,
+                hint_ta: "x = -2 எனில், y = 3(-2) + 1 = -5.<br>x = 0 எனில், y = 3(0) + 1 = 1.<br>x = 2 எனில், y = 3(2) + 1 = 7.",
+                hint_en: "If x = -2, y = 3(-2) + 1 = -5.<br>If x = 0, y = 1.<br>If x = 2, y = 7.",
+                xRange: [-4, 4],
+                yRange: [-8, 8]
+            },
+            {
+                id: "ex_3_9_q5",
+                category_ta: "பயிற்சி 3.9 - வினா 5",
+                category_en: "Exercise 3.9 - Q5",
+                title_ta: "y = 5x என்ற சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for y = 5x.",
+                desc_ta: "ஆதிப்புள்ளி வழியே செல்லும் y = 5x கோட்டின் வரைபடம் வரைக.",
+                desc_en: "Draw graph for y = 5x passing through origin.",
+                calc: (x) => 5 * x,
+                hint_ta: "x = -1 எனில், y = -5.<br>x = 0 எனில், y = 0.<br>x = 1 எனில், y = 5.",
+                hint_en: "When x = -1, y = -5.<br>When x = 0, y = 0.<br>When x = 1, y = 5.",
+                xRange: [-3, 3],
+                yRange: [-12, 12]
+            },
+            {
+                id: "ex_3_9_q6",
+                category_ta: "பயிற்சி 3.9 - வினா 6",
+                category_en: "Exercise 3.9 - Q6",
+                title_ta: "y = 3x - 2 என்ற சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for y = 3x - 2.",
+                desc_ta: "y = 3x - 2 சமன்பாட்டிற்கு அட்டவணை தயாரித்து புள்ளிகளைக் குறிக்கவும்.",
+                desc_en: "Prepare table and plot points for y = 3x - 2.",
+                calc: (x) => 3 * x - 2,
+                hint_ta: "x = -1 எனில், y = 3(-1) - 2 = -5.<br>x = 0 எனில், y = -2.<br>x = 1 எனில், y = 1.",
+                hint_en: "When x = -1, y = -5.<br>When x = 0, y = -2.<br>When x = 1, y = 1.",
+                xRange: [-4, 4],
+                yRange: [-10, 10]
+            },
+            {
+                id: "ex_3_9_q7",
+                category_ta: "பயிற்சி 3.9 - வினா 7",
+                category_en: "Exercise 3.9 - Q7",
+                title_ta: "y = 2x + 3 என்ற நேரிய சமன்பாட்டின் வரைபடம் வரைக.",
+                title_en: "Draw the linear graph for y = 2x + 3.",
+                desc_ta: "y = 2x + 3 வரைபடம் மூலம் Y-அச்சின் வெட்டுத்துண்டைக் கவனிக்க.",
+                desc_en: "Observe y-intercept on the graph y = 2x + 3.",
+                calc: (x) => 2 * x + 3,
+                hint_ta: "x = -2 எனில், y = 2(-2) + 3 = -1.<br>x = 0 எனில், y = 3.<br>x = 2 எனில், y = 7.",
+                hint_en: "If x = -2, y = -1.<br>If x = 0, y = 3.<br>If x = 2, y = 7.",
+                xRange: [-4, 4],
+                yRange: [-8, 8]
+            },
+            {
+                id: "ex_3_9_q8",
+                category_ta: "பயிற்சி 3.9 - வினா 8",
+                category_en: "Exercise 3.9 - Q8",
+                title_ta: "y = x + 3 என்ற சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for equation y = x + 3.",
+                desc_ta: "எளிய சாய்வு கொண்ட y = x + 3 கோட்டை வரைபடத்தில் குறிக்க.",
+                desc_en: "Plot simple slope line y = x + 3 on graph sheet.",
+                calc: (x) => x + 3,
+                hint_ta: "x = -2 எனில், y = 1.<br>x = 0 எனில், y = 3.<br>x = 2 எனில், y = 5.",
+                hint_en: "When x = -2, y = 1.<br>When x = 0, y = 3.<br>When x = 2, y = 5.",
+                xRange: [-5, 5],
+                yRange: [-6, 6]
+            },
+            {
+                id: "ex_3_9_q9",
+                category_ta: "பயிற்சி 3.9 - வினா 9",
+                category_en: "Exercise 3.9 - Q9",
+                title_ta: "y = 4x என்ற சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw graph for linear equation y = 4x.",
+                desc_ta: "y = 4x சார்பிற்குரிய அட்டவணையை உருவாக்கி நேர்கோடு வரைக.",
+                desc_en: "Form table for function y = 4x and construct line.",
+                calc: (x) => 4 * x,
+                hint_ta: "x = -2 எனில், y = -8.<br>x = 0 எனில், y = 0.<br>x = 2 எனில், y = 8.",
+                hint_en: "When x = -2, y = -8.<br>When x = 0, y = 0.<br>When x = 2, y = 8.",
+                xRange: [-4, 4],
+                yRange: [-10, 10]
+            },
+            {
+                id: "ex_3_9_q10",
+                category_ta: "பயிற்சி 3.9 - வினா 10",
+                category_en: "Exercise 3.9 - Q10",
+                title_ta: "y = 2x - 1 என்ற சமன்பாட்டிற்கு வரைபடம் வரைக.",
+                title_en: "Draw the graph for y = 2x - 1.",
+                desc_ta: "y = 2x - 1 சமன்பாட்டின் வரைபடப் புள்ளிகளைச் சரிபார்க்கவும்.",
+                desc_en: "Verify ordered pairs and draw graph for y = 2x - 1.",
+                calc: (x) => 2 * x - 1,
+                hint_ta: "x = -2 எனில், y = -5.<br>x = 0 எனில், y = -1.<br>x = 2 எனில், y = 3.",
+                hint_en: "When x = -2, y = -5.<br>When x = 0, y = -1.<br>When x = 2, y = 3.",
+                xRange: [-4, 4],
+                yRange: [-8, 8]
+            }
+        ];
+
+        /* ==========================================================================
+           3. APPLICATION STATE & SOUND SYNTHESIZER
+           ========================================================================== */
+        let currentProbIndex = 0;
+        let currentStep = 1;
+        let userScore = 0;
+        let userStars = 0;
+        let completedProblems = new Set();
+        
+        // Table & Points State
+        let currentCorrectYValues = [];
+        let userPlottedPoints = []; // Stores {x, y} plotted by student
+        let showSolutionLine = false;
+
+        // Canvas Context & Scaling
+        let canvas, ctx;
+
+        // Web Audio Synth for Interactive Sound FX
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                }
+            } catch (e) { console.log("Audio not allowed", e); }
+        }
+
+        /* ==========================================================================
+           4. INITIALIZATION & UI SETUP
+           ========================================================================== */
+        window.onload = function() {
+            renderProblemList();
+            loadProblem(0);
+            initCanvas();
+            updateLanguageUI();
+        };
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'ta') ? 'en' : 'ta';
+            document.getElementById('lang-btn-label').innerText = (currentLang === 'ta') ? 'English' : 'தமிழ்';
+            updateLanguageUI();
+        }
+
+        function updateLanguageUI() {
+            // Update static elements with data-key
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            renderProblemList();
+            loadProblem(currentProbIndex, false);
+        }
+
+        function renderProblemList() {
+            const container = document.getElementById('problem-list');
+            container.innerHTML = '';
+
+            problemsData.forEach((prob, idx) => {
+                const isCompleted = completedProblems.has(prob.id);
+                const isActive = (idx === currentProbIndex);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => { playSound('click'); loadProblem(idx); };
+                btn.className = `w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${
+                    isActive 
+                    ? 'bg-emerald-600 text-white font-bold border-emerald-700 shadow-sm' 
+                    : isCompleted 
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' 
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                }`;
+
+                const category = currentLang === 'ta' ? prob.category_ta : prob.category_en;
+                
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-2.5 overflow-hidden">
+                        <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${
+                            isActive ? 'bg-white/20 text-white' : isCompleted ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-100 text-slate-500'
+                        }">
+                            ${isCompleted ? '<i class="fa-solid fa-check"></i>' : (idx + 1)}
+                        </span>
+                        <span class="text-xs truncate">${category}</span>
+                    </div>
+                    ${isCompleted ? '<i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i>' : ''}
+                `;
+                container.appendChild(btn);
+            });
+
+            document.getElementById('progress-indicator').innerText = `${completedProblems.size}/${problemsData.length} Completed`;
+        }
+
+        /* ==========================================================================
+           5. PROBLEM LOADING & WORKFLOW STEPS
+           ========================================================================== */
+        function loadProblem(index, resetStep = true) {
+            currentProbIndex = index;
+            const prob = problemsData[index];
+
+            // Render Header Data
+            document.getElementById('q-category').innerText = (currentLang === 'ta') ? prob.category_ta : prob.category_en;
+            document.getElementById('q-title').innerText = (currentLang === 'ta') ? prob.title_ta : prob.title_en;
+            document.getElementById('q-desc').innerText = (currentLang === 'ta') ? prob.desc_ta : prob.desc_en;
+            document.getElementById('q-bg-num').innerText = prob.id.replace('ex_3_9_q', 'Q').replace('ex_', '');
+            document.getElementById('eq-display').innerText = prob.title_ta.split(' ')[0] + " " + prob.title_ta.split(' ')[1] + " " + prob.title_ta.split(' ')[2];
+
+            // Calculate expected Y values
+            currentCorrectYValues = xDefault.map(x => prob.calc(x));
+
+            // Populate Step 1 Table Inputs
+            const tableBody = document.getElementById('table-inputs-body');
+            tableBody.innerHTML = '';
+            
+            const trY = document.createElement('tr');
+            trY.className = 'border-b border-slate-200';
+            let yHtml = `<td class="p-3 border border-slate-200 font-bold bg-emerald-50 text-emerald-900">y</td>`;
+
+            xDefault.forEach((xVal, i) => {
+                yHtml += `
+                    <td class="p-2 border border-slate-200">
+                        <input type="number" id="y-input-${i}" class="w-16 h-10 text-center font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800" placeholder="y">
+                    </td>
+                `;
+            });
+            trY.innerHTML = yHtml;
+            tableBody.appendChild(trY);
+
+            // Populate Step 2 Points Inputs
+            const pointsGrid = document.getElementById('points-input-grid');
+            pointsGrid.innerHTML = '';
+
+            xDefault.forEach((xVal, i) => {
+                const box = document.createElement('div');
+                box.className = "bg-slate-50 border border-slate-200 p-3 rounded-xl flex flex-col items-center space-y-1";
+                box.innerHTML = `
+                    <span class="text-xs text-slate-500 font-semibold">புள்ளி ${i+1}</span>
+                    <div class="flex items-center space-x-1 font-bold text-slate-700">
+                        <span>(</span>
+                        <span class="text-emerald-600">${xVal}</span>
+                        <span>,</span>
+                        <input type="number" id="pt-input-${i}" class="w-14 h-9 text-center border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="y">
+                        <span>)</span>
+                    </div>
+                `;
+                pointsGrid.appendChild(box);
+            });
+
+            // Target points text for Step 3
+            const targetText = xDefault.map((x, i) => `(${x}, ${currentCorrectYValues[i]})`).join(' , ');
+            document.getElementById('target-points-list').innerText = targetText;
+
+            // Reset plot
+            userPlottedPoints = [];
+            showSolutionLine = false;
+
+            if (resetStep) {
+                switchStep(1);
+            } else {
+                drawGraph();
+            }
+
+            hideFeedback('table-feedback');
+            hideFeedback('points-feedback');
+            renderProblemList();
+        }
+
+        function switchStep(stepNum) {
+            currentStep = stepNum;
+            playSound('click');
+
+            // Hide all step containers
+            document.getElementById('step-1-container').classList.add('hidden');
+            document.getElementById('step-2-container').classList.add('hidden');
+            document.getElementById('step-3-container').classList.add('hidden');
+
+            // Reset Tab styling
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                btn.className = "flex-1 py-2.5 px-3 rounded-lg text-sm font-bold flex items-center justify-center space-x-2 transition text-slate-600 hover:bg-slate-100";
+            }
+
+            // Show active step
+            document.getElementById(`step-${stepNum}-container`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${stepNum}`);
+            activeBtn.className = "flex-1 py-2.5 px-3 rounded-lg text-sm font-bold flex items-center justify-center space-x-2 transition bg-emerald-600 text-white shadow-sm";
+
+            if (stepNum === 3) {
+                setTimeout(drawGraph, 50); // Redraw graph canvas properly
+            }
+        }
+
+        /* ==========================================================================
+           6. STEP 1 & 2 VALIDATION LOGIC
+           ========================================================================== */
+        function validateTable() {
+            let allCorrect = true;
+
+            xDefault.forEach((x, i) => {
+                const inp = document.getElementById(`y-input-${i}`);
+                const val = parseInt(inp.value.trim());
+
+                if (val === currentCorrectYValues[i]) {
+                    inp.classList.remove('border-red-500', 'bg-red-50');
+                    inp.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    inp.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    inp.classList.add('border-red-500', 'bg-red-50');
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                playSound('success');
+                showFeedback('table-feedback', true, currentLang === 'ta' 
+                    ? 'வாழ்த்துக்கள்! அட்டவணை மதிப்புகள் அனைத்தும் சரி. அடுத்த படிக்குச் செல்லவும்.' 
+                    : 'Great job! Table values are correct. Proceeding to Step 2.');
+                setTimeout(() => switchStep(2), 1200);
+            } else {
+                playSound('error');
+                showFeedback('table-feedback', false, currentLang === 'ta' 
+                    ? 'சில y-மதிப்புகள் தவறாக உள்ளன. சமன்பாட்டை மீண்டும் கணக்கிட்டுத் திருத்தவும்.' 
+                    : 'Some y-values are incorrect. Check calculations and retry.');
+            }
+        }
+
+        function validatePoints() {
+            let allCorrect = true;
+
+            xDefault.forEach((x, i) => {
+                const inp = document.getElementById(`pt-input-${i}`);
+                const val = parseInt(inp.value.trim());
+
+                if (val === currentCorrectYValues[i]) {
+                    inp.classList.remove('border-red-500', 'bg-red-50');
+                    inp.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    inp.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    inp.classList.add('border-red-500', 'bg-red-50');
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                playSound('success');
+                showFeedback('points-feedback', true, currentLang === 'ta' 
+                    ? 'புள்ளிகள் சரியாக அமைக்கப்பட்டுள்ளன! இனி வரைபடத்தில் குறிக்கவும்.' 
+                    : 'Points are correct! Now plot them on the graph sheet.');
+                setTimeout(() => switchStep(3), 1200);
+            } else {
+                playSound('error');
+                showFeedback('points-feedback', false, currentLang === 'ta' 
+                    ? 'வரிசைச் சோடிப் புள்ளிகள் தவறாக உள்ளன. அட்டவணையைப் பார்த்துச் சரியாக எழுதவும்.' 
+                    : 'Incorrect ordered pairs. Check table and enter correct coordinates.');
+            }
+        }
+
+        function showFeedback(id, isSuccess, text) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-red-100', 'text-red-800');
+            if (isSuccess) {
+                el.classList.add('bg-emerald-100', 'text-emerald-800');
+                el.innerHTML = `<i class="fa-solid fa-circle-check text-base"></i> <span>${text}</span>`;
+            } else {
+                el.classList.add('bg-red-100', 'text-red-800');
+                el.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-base"></i> <span>${text}</span>`;
+            }
+        }
+
+        function hideFeedback(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           7. INTERACTIVE CANVAS GRAPH ENGINE (HTML5 CANVAS)
+           ========================================================================== */
+        function initCanvas() {
+            canvas = document.getElementById('graphCanvas');
+            ctx = canvas.getContext('2d');
+
+            // Set high DPI Canvas
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = 600;
+            canvas.height = 600;
+
+            // Canvas Click / Tap Listener
+            canvas.addEventListener('click', handleGraphClick);
+            canvas.addEventListener('mousemove', handleGraphMouseMove);
+            
+            // Touch support for tablets/mobile
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                const mouseEvent = new MouseEvent("click", {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            }, false);
+
+            drawGraph();
+        }
+
+        // Coordinate Transformation Helper Functions
+        function getRanges() {
+            const prob = problemsData[currentProbIndex];
+            return {
+                minX: prob.xRange[0],
+                maxX: prob.xRange[1],
+                minY: prob.yRange[0],
+                maxY: prob.yRange[1]
+            };
+        }
+
+        function mathToCanvas(x, y) {
+            const r = getRanges();
+            const pad = 40; // padding
+            const w = canvas.width - 2 * pad;
+            const h = canvas.height - 2 * pad;
+
+            const cx = pad + ((x - r.minX) / (r.maxX - r.minX)) * w;
+            const cy = pad + ((r.maxY - y) / (r.maxY - r.minY)) * h;
+            return { x: cx, y: cy };
+        }
+
+        function canvasToMath(cx, cy) {
+            const r = getRanges();
+            const pad = 40;
+            const w = canvas.width - 2 * pad;
+            const h = canvas.height - 2 * pad;
+
+            const x = r.minX + ((cx - pad) / w) * (r.maxX - r.minX);
+            const y = r.maxY - ((cy - pad) / h) * (r.maxY - r.minY);
+            return { x: Math.round(x), y: Math.round(y) };
+        }
+
+        function drawGraph() {
+            if (!ctx) return;
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const r = getRanges();
+
+            // Clear Background (Greenish Graph Paper Theme)
+            ctx.fillStyle = '#f0fdf4';
+            ctx.fillRect(0, 0, w, h);
+
+            // 1. Draw Millimeter Grid
+            ctx.lineWidth = 1;
+
+            // Minor grid lines
+            ctx.strokeStyle = '#bbf7d0';
+            const pad = 40;
+            const gridW = w - 2 * pad;
+            const gridH = h - 2 * pad;
+
+            const totalXUnits = r.maxX - r.minX;
+            const totalYUnits = r.maxY - r.minY;
+
+            const stepX = gridW / totalXUnits;
+            const stepY = gridH / totalYUnits;
+
+            // Sub-divisions
+            for (let x = pad; x <= w - pad; x += stepX / 5) {
+                ctx.beginPath();
+                ctx.moveTo(x, pad);
+                ctx.lineTo(x, h - pad);
+                ctx.stroke();
+            }
+            for (let y = pad; y <= h - pad; y += stepY / 5) {
+                ctx.beginPath();
+                ctx.moveTo(pad, y);
+                ctx.lineTo(w - pad, y);
+                ctx.stroke();
+            }
+
+            // Major grid lines
+            ctx.strokeStyle = '#86efac';
+            ctx.lineWidth = 1.5;
+            for (let x = pad; x <= w - pad; x += stepX) {
+                ctx.beginPath();
+                ctx.moveTo(x, pad);
+                ctx.lineTo(x, h - pad);
+                ctx.stroke();
+            }
+            for (let y = pad; y <= h - pad; y += stepY) {
+                ctx.beginPath();
+                ctx.moveTo(pad, y);
+                ctx.lineTo(w - pad, y);
+                ctx.stroke();
+            }
+
+            // 2. Draw Main Axes (X and Y)
+            const origin = mathToCanvas(0, 0);
+
+            ctx.strokeStyle = '#0f766e';
+            ctx.lineWidth = 3;
+
+            // X-Axis
+            ctx.beginPath();
+            ctx.moveTo(pad - 10, origin.y);
+            ctx.lineTo(w - pad + 10, origin.y);
+            ctx.stroke();
+
+            // Y-Axis
+            ctx.beginPath();
+            ctx.moveTo(origin.x, pad - 10);
+            ctx.lineTo(origin.x, h - pad + 10);
+            ctx.stroke();
+
+            // Axis Arrow Heads
+            ctx.fillStyle = '#0f766e';
+            // X-right arrow
+            ctx.beginPath();
+            ctx.moveTo(w - pad + 15, origin.y);
+            ctx.lineTo(w - pad + 5, origin.y - 5);
+            ctx.lineTo(w - pad + 5, origin.y + 5);
+            ctx.fill();
+
+            // Y-top arrow
+            ctx.beginPath();
+            ctx.moveTo(origin.x, pad - 15);
+            ctx.lineTo(origin.x - 5, pad - 5);
+            ctx.lineTo(origin.x + 5, pad - 5);
+            ctx.fill();
+
+            // 3. Axis Numbers & Labels
+            ctx.font = 'bold 12px Poppins, sans-serif';
+            ctx.fillStyle = '#065f46';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // X Axis Labels
+            for (let x = r.minX; x <= r.maxX; x++) {
+                if (x === 0) continue;
+                const pt = mathToCanvas(x, 0);
+                ctx.fillText(x.toString(), pt.x, origin.y + 16);
+            }
+
+            // Y Axis Labels
+            ctx.textAlign = 'right';
+            for (let y = r.minY; y <= r.maxY; y++) {
+                if (y === 0) continue;
+                const pt = mathToCanvas(0, y);
+                ctx.fillText(y.toString(), origin.x - 10, pt.y);
+            }
+
+            // Axis Title Labels
+            ctx.font = 'extrabold 14px Poppins, sans-serif';
+            ctx.fillText('X', w - pad + 25, origin.y);
+            ctx.fillText("X'", pad - 25, origin.y);
+            ctx.fillText('Y', origin.x, pad - 25);
+            ctx.fillText("Y'", origin.x, h - pad + 25);
+            ctx.fillText('O', origin.x - 12, origin.y + 14);
+
+            // 4. Draw Solution Reference Line (If Toggled)
+            if (showSolutionLine) {
+                const p1 = mathToCanvas(r.minX, problemsData[currentProbIndex].calc(r.minX));
+                const p2 = mathToCanvas(r.maxX, problemsData[currentProbIndex].calc(r.maxX));
+
+                ctx.strokeStyle = '#f59e0b'; // Amber Gold
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // 5. Draw User Plotted Points & Connecting Line
+            if (userPlottedPoints.length > 1) {
+                ctx.strokeStyle = '#2563eb'; // Blue Line
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+
+                userPlottedPoints.forEach((pt, idx) => {
+                    const pos = mathToCanvas(pt.x, pt.y);
+                    if (idx === 0) ctx.moveTo(pos.x, pos.y);
+                    else ctx.lineTo(pos.x, pos.y);
+                });
+                ctx.stroke();
+            }
+
+            // Draw Point Markers
+            userPlottedPoints.forEach(pt => {
+                const pos = mathToCanvas(pt.x, pt.y);
+
+                ctx.fillStyle = '#1d4ed8';
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Point Coordinates Text
+                ctx.font = 'bold 11px Poppins, sans-serif';
+                ctx.fillStyle = '#1e3a8a';
+                ctx.textAlign = 'left';
+                ctx.fillText(`(${pt.x}, ${pt.y})`, pos.x + 8, pos.y - 8);
+            });
+
+            // Update plotted points count label
+            document.getElementById('plotted-count').innerText = `${userPlottedPoints.length}/5`;
+        }
+
+        /* ==========================================================================
+           8. CANVAS INTERACTIONS & EVENT HANDLERS
+           ========================================================================== */
+        function handleGraphMouseMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const cx = (e.clientX - rect.left) * scaleX;
+            const cy = (e.clientY - rect.top) * scaleY;
+
+            const mathPt = canvasToMath(cx, cy);
+            document.getElementById('cursor-coord').innerText = `(${mathPt.x}, ${mathPt.y})`;
+        }
+
+        function handleGraphClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const cx = (e.clientX - rect.left) * scaleX;
+            const cy = (e.clientY - rect.top) * scaleY;
+
+            const mathPt = canvasToMath(cx, cy);
+
+            // Validation: Check if point matches any expected target point
+            let targetIdx = -1;
+            xDefault.forEach((x, i) => {
+                if (x === mathPt.x && currentCorrectYValues[i] === mathPt.y) {
+                    targetIdx = i;
+                }
+            });
+
+            if (targetIdx !== -1) {
+                // Check if already plotted
+                const exists = userPlottedPoints.some(p => p.x === mathPt.x && p.y === mathPt.y);
+                if (!exists) {
+                    playSound('success');
+                    userPlottedPoints.push({ x: mathPt.x, y: mathPt.y });
+                    
+                    // Sort points by X for clean line plotting
+                    userPlottedPoints.sort((a, b) => a.x - b.x);
+
+                    drawGraph();
+                    document.getElementById('graph-status-msg').innerHTML = `<span class="text-emerald-400">புள்ளி (${mathPt.x}, ${mathPt.y}) சரியாக குறிக்கப்பட்டது!</span>`;
+                }
+            } else {
+                playSound('error');
+                document.getElementById('graph-status-msg').innerHTML = `<span class="text-red-400">தவறான புள்ளி (${mathPt.x}, ${mathPt.y})! சரியான புள்ளியைத் தேர்ந்தெடுக்கவும்.</span>`;
+            }
+        }
+
+        function resetGraphPlot() {
+            playSound('click');
+            userPlottedPoints = [];
+            showSolutionLine = false;
+            document.getElementById('graph-status-msg').innerText = "புள்ளிகளை வரிசையாகக் குறிக்கவும்.";
+            drawGraph();
+        }
+
+        function toggleSolutionLine() {
+            playSound('click');
+            showSolutionLine = !showSolutionLine;
+            drawGraph();
+        }
+
+        function checkGraphCompletion() {
+            if (userPlottedPoints.length === 5) {
+                playSound('success');
+                
+                // Add to completed set
+                completedProblems.add(problemsData[currentProbIndex].id);
+                userScore += 100;
+                userStars += 3;
+
+                // Update UI score
+                document.getElementById('score-value').innerText = userScore;
+                document.getElementById('star-count').innerText = userStars;
+
+                updateBadge();
+                renderProblemList();
+
+                // Trigger celebration confetti
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+
+                // Show Congrats Modal
+                document.getElementById('success-modal').classList.remove('hidden');
+            } else {
+                playSound('error');
+                alert(currentLang === 'ta' 
+                    ? `இன்னும் ${5 - userPlottedPoints.length} புள்ளிகளைக் குறிக்க வேண்டும்!` 
+                    : `Please plot all 5 points on the graph sheet!`);
+            }
+        }
+
+        /* ==========================================================================
+           9. GAMIFICATION, BADGES & REPORT EXPORT
+           ========================================================================== */
+        function updateBadge() {
+            const count = completedProblems.size;
+            let name = "ஆரம்ப நிலையாளர் (Beginner)";
+            let icon = "🌱";
+            let desc = "வரைபடம் பயில தொடங்குக!";
+
+            if (count >= 3 && count < 6) {
+                name = "வரைபட வித்தகர் (Graph Explorer)";
+                icon = "⭐";
+                desc = "3 வினாக்களை சிறப்பாக முடித்துவிட்டீர்கள்!";
+            } else if (count >= 6 && count < 9) {
+                name = "இயற்கணித வீரன் (Algebra Champion)";
+                icon = "🔥";
+                desc = "6 வினாக்களை கடந்துவிட்டீர்கள்!";
+            } else if (count === 9) {
+                name = "வரைபட மாஸ்டர் (Graph Master)";
+                icon = "👑";
+                desc = "அனைத்து வினாக்களையும் வெற்றிகரமாக முடித்துவிட்டீர்கள்!";
+            }
+
+            document.getElementById('badge-name').innerText = name;
+            document.getElementById('badge-icon').innerText = icon;
+            document.getElementById('badge-desc').innerText = desc;
+        }
+
+        function showFormulaHint() {
+            playSound('click');
+            const prob = problemsData[currentProbIndex];
+            const body = document.getElementById('hint-modal-body');
+            body.innerHTML = (currentLang === 'ta') ? prob.hint_ta : prob.hint_en;
+            document.getElementById('hint-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            playSound('click');
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function nextProblemOrClose() {
+            closeModal('success-modal');
+            if (currentProbIndex < problemsData.length - 1) {
+                loadProblem(currentProbIndex + 1);
+            }
+        }
+
+        function downloadReportCard() {
+            playSound('click');
+
+            // Populate Report data
+            document.getElementById('report-date').innerText = new Date().toLocaleDateString();
+            document.getElementById('report-score').innerText = userScore + " Points";
+            document.getElementById('report-stars').innerText = userStars + " ⭐";
+            document.getElementById('report-badge').innerText = document.getElementById('badge-name').innerText;
+
+            const list = document.getElementById('report-problems-list');
+            list.innerHTML = '';
+
+            problemsData.forEach(p => {
+                const done = completedProblems.has(p.id);
+                const li = document.createElement('li');
+                li.className = "flex justify-between border-b py-1";
+                li.innerHTML = `
+                    <span>${currentLang === 'ta' ? p.category_ta : p.category_en} - ${currentLang === 'ta' ? p.title_ta : p.title_en}</span>
+                    <span class="font-bold ${done ? 'text-emerald-600' : 'text-slate-400'}">${done ? 'நிறைவுற்றது (Completed)' : 'நிலுவையில் (Pending)'}</span>
+                `;
+                list.appendChild(li);
+            });
+
+            // Render to image/PDF print view using html2canvas
+            const reportNode = document.getElementById('report-card-hidden');
+            
+            html2canvas(reportNode, { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `TN_8th_Maths_Graph_Report.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
