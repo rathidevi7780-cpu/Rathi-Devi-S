@@ -1,0 +1,717 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Triangle Lab முக்கோண ஆய்வகம்</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700;800&family=Mukta+Malar:wght@400;600;700&display=swap">
+<style>
+:root{
+  /* Layout: a graph-paper maths notebook. One centred column of "sheets" (lessons);
+     each sheet pairs a drawing stage on a 1 cm grid with a readout panel. */
+  --bg:#f1f5fb; --grid:rgba(37,99,201,.09); --gridS:rgba(37,99,201,.18);
+  --card:#ffffff; --ink:#17223b; --muted:#4e5d7a; --line:#c6d2e6;
+  --a:#c8304c; --b:#2563c9; --c:#0f8a5c; --on:#ffffff;
+  --tri:rgba(37,99,201,.10);
+  --ok:#0f7a52; --ok-bg:#dcf4e8; --bad:#c8304c; --bad-bg:#fde3e8;
+  --font-d:'Baloo Thambi 2','Noto Sans Tamil',system-ui,sans-serif;
+  --font-b:'Mukta Malar','Noto Sans Tamil',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1527; --grid:rgba(120,160,255,.08); --gridS:rgba(120,160,255,.16);
+    --card:#16203a; --ink:#e9eefb; --muted:#a3b2d3; --line:#2a3a5e;
+    --a:#ff7089; --b:#7aa9ff; --c:#3ed59b; --on:#0e1527;
+    --tri:rgba(122,169,255,.12);
+    --ok:#3ed59b; --ok-bg:#123a30; --bad:#ff7089; --bad-bg:#4a1f2b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1527; --grid:rgba(120,160,255,.08); --gridS:rgba(120,160,255,.16);
+  --card:#16203a; --ink:#e9eefb; --muted:#a3b2d3; --line:#2a3a5e;
+  --a:#ff7089; --b:#7aa9ff; --c:#3ed59b; --on:#0e1527;
+  --tri:rgba(122,169,255,.12);
+  --ok:#3ed59b; --ok-bg:#123a30; --bad:#ff7089; --bad-bg:#4a1f2b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--ink); font-family:var(--font-b); font-size:16px; line-height:1.6;
+  padding-inline:16px; padding-block:0;
+}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit}
+
+/* bilingual switching */
+.ta,.en{display:block}
+:root[data-lang="ta"] .en{display:none}
+:root[data-lang="en"] .ta{display:none}
+:root[data-lang="both"] .en{font-size:.9em}
+:root[data-lang="both"] .bi>.en{color:var(--muted)}
+:root[data-lang="both"] h1 .en,:root[data-lang="both"] h2 .en{font-size:.66em;font-weight:600;font-family:var(--font-b);color:var(--muted)}
+.brand .ta,.brand .en{display:inline}
+:root[data-lang="both"] .brand .en::before{content:" · "}
+:root[data-lang="both"] .brand .en{font-size:1em}
+:root[data-lang="both"] .res .en,:root[data-lang="both"] .tcard .en{color:var(--muted)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin-inline:-16px;padding:10px 16px;background:var(--card);border-bottom:1.5px solid var(--line)}
+.top-in{max-width:1000px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.brand{font-family:var(--font-d);font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.seg{display:flex;border:1.5px solid var(--b);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--b);padding:6px 14px;cursor:pointer;font-weight:700;line-height:1.3}
+.seg button+button{border-left:1.5px solid var(--b)}
+.seg button[aria-pressed="true"]{background:var(--b);color:var(--on)}
+.seg button:focus-visible,.btn:focus-visible,.tcard:focus-visible,.opt:focus-visible,.jump a:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+
+.wrap{max-width:1000px;margin-inline:auto;display:flex;flex-direction:column;gap:26px;padding-block:24px 56px}
+.hero{display:flex;flex-direction:column;gap:12px;padding-block:8px}
+.hero h1{font-family:var(--font-d);font-size:clamp(1.9rem,5.6vw,2.9rem);line-height:1.2;font-weight:800;text-wrap:balance}
+.hero .sub{font-weight:700;color:var(--a);letter-spacing:.04em}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.jump a{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.3}
+.jump a b{font-family:var(--font-d);color:var(--a)}
+.jump a:hover{border-color:var(--b)}
+
+.sheet{scroll-margin-top:76px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 3px 0 var(--line)}
+.sh-head{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--a);color:var(--a);display:grid;place-items:center;font-family:var(--font-d);font-weight:800;font-size:1.1rem;transform:rotate(-6deg)}
+.sh-head h2{font-family:var(--font-d);font-size:1.5rem;line-height:1.25;font-weight:700;text-wrap:balance}
+.lead{max-width:68ch;display:flex;flex-direction:column;gap:6px}
+.bi>p{margin:0}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage{border:1.5px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;min-width:0}
+.stage svg{display:block;width:100%;height:auto}
+.panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hint{font-size:.92rem;color:var(--muted)}
+
+/* svg text */
+.lbl{font:700 13px var(--font-b);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
+.vlab{font:800 13px var(--font-d);fill:var(--on);text-anchor:middle;pointer-events:none}
+.hit{fill:transparent;stroke:none;cursor:grab;pointer-events:all;outline:none;touch-action:none}
+.hit:active{cursor:grabbing}
+.hit:focus-visible{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+
+/* cards and buttons */
+.tcard{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tcard[aria-pressed="true"]{border-color:var(--b);background:var(--tri)}
+.tcard .tt{font-family:var(--font-d);font-weight:700;font-size:1.05rem;line-height:1.3}
+.tcard .desc{font-size:.9rem;color:var(--muted);line-height:1.45}
+.tcard .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:.95rem;overflow-wrap:anywhere}
+.btn{background:var(--card);border:1.5px solid var(--b);color:var(--b);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;line-height:1.35;text-align:center}
+.btn.primary{background:var(--b);color:var(--on)}
+.btn:hover{filter:brightness(.96)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.eq{font-family:var(--font-d);font-weight:700;font-size:1.15rem;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.eq b{font-size:1.3em}
+input[type=range]{accent-color:var(--b);width:100%;min-width:0}
+
+/* classification results */
+.res{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.res .k{font-size:.82rem;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.res .nm{font-family:var(--font-d);font-weight:700;font-size:1.2rem;line-height:1.3;color:var(--b)}
+.res .ds{font-size:.92rem;color:var(--muted)}
+.nums{font-variant-numeric:tabular-nums;font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.goals{display:flex;flex-wrap:wrap;gap:8px}
+.goal{border:1.5px dashed var(--muted);background:var(--card);border-radius:999px;padding:3px 12px;cursor:pointer;font-weight:600;line-height:1.35;text-align:center}
+.goal.done{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.goal.done::before{content:"✓ ";color:var(--ok);font-weight:800}
+.goal:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.msg{border-radius:8px;padding:8px 12px;font-weight:700;background:var(--ok-bg);color:var(--ink);border:1.5px solid var(--ok)}
+.msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+
+/* sticks */
+.srow{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:10px;align-items:center}
+.chip{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-d);font-weight:800;color:var(--on)}
+.chip.a{background:var(--a)}.chip.b{background:var(--b)}.chip.c{background:var(--c)}
+output{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.checks{display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;font-weight:600}
+.checks li{display:flex;gap:8px;align-items:baseline}
+.checks .ic{font-weight:800}
+.checks .ok .ic{color:var(--ok)}.checks .bad .ic{color:var(--bad)}
+
+/* quiz */
+.qtop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.score{font-family:var(--font-d);font-weight:700;font-size:1.1rem}
+#quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.qcard{border:1.5px solid var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;min-width:0}
+.qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--b);color:var(--on);display:grid;place-items:center;font-family:var(--font-d);font-weight:800}
+.qb{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
+.qq{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.opt{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;line-height:1.35;min-width:0}
+.opt:hover:not(:disabled){border-color:var(--b)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{color:var(--ink)}
+.fb{font-size:.95rem;display:flex;flex-direction:column;gap:2px}
+.fb strong{font-family:var(--font-d)}
+.foot{font-size:.9rem;color:var(--muted);text-align:center;padding-top:4px}
+
+@media (max-width:760px){
+  .lab{grid-template-columns:minmax(0,1fr)}
+  .sheet{padding:16px}
+  .brand .t{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="cm" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" style="stroke:var(--gridS);stroke-width:1"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><polygon points="14,3 26,24 2,24" style="fill:var(--tri);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round"/><circle cx="14" cy="3" r="3" style="fill:var(--a)"/><circle cx="26" cy="24" r="3" style="fill:var(--b)"/><circle cx="2" cy="24" r="3" style="fill:var(--c)"/></svg>
+      <span class="t"><span class="ta">முக்கோண ஆய்வகம்</span><span class="en">Triangle Lab</span></span>
+    </div>
+    <div class="seg" role="group" aria-label="மொழி / Language">
+      <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+      <button type="button" data-lang="both" aria-pressed="true">தமிழ் + English</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="sub bi"><span class="ta">வகுப்பு 6 · கணிதம்</span><span class="en">Class 6 · Mathematics</span></p>
+    <h1><span class="ta">முக்கோணங்களை ஆராய்வோம்</span><span class="en">Let's explore triangles</span></h1>
+    <div class="bi lead">
+      <p class="ta">புள்ளிகளை இழுக்கவும், பொத்தான்களை அழுத்தவும், என்ன மாறுகிறது என்று கவனிக்கவும்.</p>
+      <p class="en">Drag the dots, press the buttons and notice what changes.</p>
+    </div>
+    <nav class="jump" aria-label="பாடங்கள் / Lessons">
+      <a href="#s1" data-go="s1"><b>1</b><span><span class="ta">முக்கோணம்</span><span class="en">Triangle</span></span></a>
+      <a href="#s2" data-go="s2"><b>2</b><span><span class="ta">கோணங்களின் கூடுதல்</span><span class="en">Angle sum</span></span></a>
+      <a href="#s3" data-go="s3"><b>3</b><span><span class="ta">வகைகள்</span><span class="en">Types</span></span></a>
+      <a href="#s4" data-go="s4"><b>4</b><span><span class="ta">பக்க விதி</span><span class="en">Side rule</span></span></a>
+      <a href="#s5" data-go="s5"><b>5</b><span><span class="ta">வினாடி வினா</span><span class="en">Quiz</span></span></a>
+    </nav>
+  </div>
+
+  <!-- 1 -->
+  <section class="sheet" id="s1">
+    <div class="sh-head"><span class="num">1</span>
+      <h2><span class="ta">முக்கோணம் என்றால் என்ன?</span><span class="en">What is a triangle?</span></h2>
+    </div>
+    <div class="bi lead">
+      <p class="ta">மூன்று கோட்டுத்துண்டுகளால் அமைந்த மூடிய வடிவமே முக்கோணம். இதற்கு 3 பக்கங்கள், 3 முனைகள், 3 கோணங்கள் உண்டு. A, B, C என்ற வண்ணப் புள்ளிகளை இழுத்து வடிவம் மாறுவதைப் பாருங்கள்.</p>
+      <p class="en">A triangle is a closed shape made by three line segments. It has 3 sides, 3 vertices and 3 angles. Drag the coloured dots A, B and C and watch the shape change.</p>
+    </div>
+    <div class="lab">
+      <div class="stage"><svg id="svg1" viewBox="0 0 440 320" role="img" aria-label="முக்கோணம் ABC / Triangle ABC"></svg></div>
+      <div class="panel">
+        <button class="tcard" type="button" data-layer="sides" aria-pressed="true">
+          <span class="tt bi"><span class="ta">பக்கங்கள்</span><span class="en">Sides</span></span>
+          <span class="desc bi"><span class="ta">முனைகளை இணைக்கும் மூன்று கோட்டுத்துண்டுகள்</span><span class="en">Three line segments joining the vertices</span></span>
+          <span class="val" id="v-sides"></span>
+        </button>
+        <button class="tcard" type="button" data-layer="vertices" aria-pressed="true">
+          <span class="tt bi"><span class="ta">முனைகள்</span><span class="en">Vertices</span></span>
+          <span class="desc bi"><span class="ta">இரு பக்கங்கள் சந்திக்கும் மூன்று புள்ளிகள்</span><span class="en">Three points where two sides meet</span></span>
+          <span class="val">A, B, C</span>
+        </button>
+        <button class="tcard" type="button" data-layer="angles" aria-pressed="false">
+          <span class="tt bi"><span class="ta">கோணங்கள்</span><span class="en">Angles</span></span>
+          <span class="desc bi"><span class="ta">ஒவ்வொரு முனையிலும் இரு பக்கங்களுக்கு இடைப்பட்ட திறப்பு</span><span class="en">The opening between two sides at each vertex</span></span>
+          <span class="val" id="v-ang"></span>
+        </button>
+        <p class="hint bi"><span class="ta">அட்டையைத் தொட்டால் முக்கோணத்தில் அதைக் காட்டும் / மறைக்கும். கட்டத்தின் ஒரு சதுரம் = 1 செ.மீ.</span><span class="en">Tap a card to show or hide it on the triangle. One grid square = 1 cm.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sheet" id="s2">
+    <div class="sh-head"><span class="num">2</span>
+      <h2><span class="ta">மூன்று கோணங்களின் கூடுதல்</span><span class="en">The three angles add up</span></h2>
+    </div>
+    <div class="bi lead">
+      <p class="ta">ஒரு முனையை இழுத்து முக்கோணத்தை மாற்றுங்கள். பிறகு "கோணங்களை இணை" பொத்தானை அழுத்துங்கள். மூன்று கோணங்களும் ஒரு நேர்கோட்டில் அமையும். அதன் அளவு எப்போதும் 180°.</p>
+      <p class="en">Drag a vertex to change the triangle. Then press "Join the angles". The three angles line up on a straight line, which is always 180°.</p>
+    </div>
+    <div class="lab">
+      <div class="stage"><svg id="svg2" viewBox="0 0 440 320" role="img" aria-label="முக்கோணம் / Triangle with angles"></svg></div>
+      <div class="panel">
+        <div class="stage"><svg id="fan" viewBox="0 0 440 230" role="img" aria-label="கோணங்கள் நேர்கோட்டில் / Angles on a straight line"></svg></div>
+        <label class="hint bi" for="fanT"><span class="ta">இணைப்பு அளவு</span><span class="en">How far joined</span></label>
+        <input id="fanT" type="range" min="0" max="100" value="0">
+        <div class="row"><button class="btn primary" id="fanBtn" type="button"></button></div>
+        <p class="eq" id="sum"></p>
+      </div>
+    </div>
+    <div class="bi lead">
+      <p class="ta">விடுபட்ட கோணம் காண: இரு கோணங்கள் 50° மற்றும் 60° எனில், மூன்றாம் கோணம் = 180° − (50° + 60°) = 70°.</p>
+      <p class="en">To find a missing angle: if two angles are 50° and 60°, the third is 180° − (50° + 60°) = 70°.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sheet" id="s3">
+    <div class="sh-head"><span class="num">3</span>
+      <h2><span class="ta">முக்கோணங்களின் வகைகள்</span><span class="en">Kinds of triangles</span></h2>
+    </div>
+    <div class="bi lead">
+      <p class="ta">முக்கோணங்களைப் பக்கங்களின் நீளத்தாலும், கோணங்களின் அளவாலும் வகைப்படுத்தலாம். முனைகளை இழுத்தால் பெயர் தானாக மாறும். சம பக்கங்களில் சிறு கோடுகள் தோன்றும். கீழுள்ள ஆறு வகைகளையும் நீங்களே உருவாக்க முடியுமா?</p>
+      <p class="en">Triangles are named by the lengths of their sides and by the size of their angles. Drag the vertices and the name updates. Equal sides get small tick marks. Can you build all six kinds yourself?</p>
+    </div>
+    <div class="lab">
+      <div class="stage"><svg id="svg3" viewBox="0 0 440 320" role="img" aria-label="முக்கோணம் / Triangle to classify"></svg></div>
+      <div class="panel">
+        <div class="res" aria-live="polite">
+          <span class="k bi"><span class="ta">பக்கங்களால்</span><span class="en">By sides</span></span>
+          <span class="nm bi" id="r-sides"></span>
+          <span class="ds bi" id="d-sides"></span>
+        </div>
+        <div class="res" aria-live="polite">
+          <span class="k bi"><span class="ta">கோணங்களால்</span><span class="en">By angles</span></span>
+          <span class="nm bi" id="r-ang"></span>
+          <span class="ds bi" id="d-ang"></span>
+        </div>
+        <p class="nums" id="n3"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <p class="hint bi"><span class="ta">ஒரு வகையைத் தொட்டால் மாதிரி தெரியும். நீங்களே இழுத்து உருவாக்கினால் ✓ கிடைக்கும்.</span><span class="en">Tap a kind to see an example. Build it yourself by dragging to earn a ✓.</span></p>
+        <p class="nums" id="goalCount"></p>
+      </div>
+      <div class="goals" id="goals"></div>
+      <p class="msg" id="goalMsg" hidden></p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sheet" id="s4">
+    <div class="sh-head"><span class="num">4</span>
+      <h2><span class="ta">எந்த மூன்று குச்சிகள் முக்கோணம் ஆகும்?</span><span class="en">Which three sticks make a triangle?</span></h2>
+    </div>
+    <div class="bi lead">
+      <p class="ta">a, b, c குச்சிகளின் நீளங்களை மாற்றுங்கள். எந்த இரு பக்கங்களின் கூடுதலும் மூன்றாவது பக்கத்தை விட அதிகமாக இருந்தால் மட்டுமே முக்கோணம் அமையும்.</p>
+      <p class="en">Change the lengths of sticks a, b and c. A triangle forms only when any two sides added together are longer than the third side.</p>
+    </div>
+    <div class="lab">
+      <div class="stage"><svg id="svg4" viewBox="0 0 440 400" role="img" aria-label="குச்சிகள் / Sticks and the triangle they form"></svg></div>
+      <div class="panel">
+        <label class="srow" for="la"><span class="chip a">a</span><input id="la" type="range" min="1" max="8" step="0.5" value="3"><output id="oa"></output></label>
+        <label class="srow" for="lb"><span class="chip b">b</span><input id="lb" type="range" min="1" max="8" step="0.5" value="4"><output id="ob"></output></label>
+        <label class="srow" for="lc"><span class="chip c">c</span><input id="lc" type="range" min="1" max="8" step="0.5" value="5"><output id="oc"></output></label>
+        <div class="row">
+          <button class="btn" type="button" data-set="3,4,5">3, 4, 5</button>
+          <button class="btn" type="button" data-set="2,3,6">2, 3, 6</button>
+          <button class="btn" type="button" data-set="4,4,8">4, 4, 8</button>
+          <button class="btn" type="button" data-set="5,5,5">5, 5, 5</button>
+        </div>
+        <ul class="checks" id="checks"></ul>
+        <p class="msg" id="banner" aria-live="polite"></p>
+        <p class="hint bi" id="why"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sheet" id="s5">
+    <div class="sh-head"><span class="num">5</span>
+      <h2><span class="ta">வினாடி வினா</span><span class="en">Quick quiz</span></h2>
+    </div>
+    <div class="qtop">
+      <p class="score" id="score"></p>
+      <button class="btn" id="quizReset" type="button"><span class="ta">மீண்டும் தொடங்கு</span><span class="en">Start again</span></button>
+    </div>
+    <div id="quiz"></div>
+    <p class="msg" id="quizMsg" hidden></p>
+  </section>
+
+  <p class="foot bi"><span class="ta">முக்கோணத்தின் எந்த முனையையும் இழுக்கலாம்; விசைப்பலகையில் அம்புக்குறி விசைகளும் வேலை செய்யும்.</span><span class="en">You can drag any vertex, and the arrow keys work too.</span></p>
+</main>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg',W=440,H=320,SNAP=10,MG=30,PX=40,TOL=0.05;
+var COLV=['var(--a)','var(--b)','var(--c)'],NM=['A','B','C'];
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function bi(ta,en){return ta===en?'<span>'+ta+'</span>':'<span class="ta">'+ta+'</span><span class="en">'+en+'</span>';}
+function f1(x){return x.toFixed(1);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mk(tag,attrs,parent){var e=document.createElementNS(NS,tag);if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,cls,style){var t=mk('text',{x:x,y:y},parent);t.setAttribute('class',cls||'lbl');if(style)t.style.cssText=style;t.textContent=s;return t;}
+function sub(p,q){return {x:p.x-q.x,y:p.y-q.y};}
+function vlen(v){return Math.hypot(v.x,v.y);}
+function unit(v){var l=vlen(v)||1;return {x:v.x/l,y:v.y/l};}
+function pol(cx,cy,r,deg){var a=deg*Math.PI/180;return {x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)};}
+
+/* ---------- language ---------- */
+function setLang(m){
+  document.documentElement.setAttribute('data-lang',m);
+  $$('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===m));});
+  try{localStorage.setItem('triangle-lab-lang',m);}catch(e){}
+}
+var saved='both';
+try{var s0=localStorage.getItem('triangle-lab-lang');if(s0==='ta'||s0==='en'||s0==='both')saved=s0;}catch(e){}
+$$('.seg button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang'));});});
+setLang(saved);
+$$('[data-go]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.getElementById(a.getAttribute('data-go'));if(t)t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});});});
+
+/* ---------- geometry ---------- */
+function areaOf(P){return Math.abs((P[1].x-P[0].x)*(P[2].y-P[0].y)-(P[2].x-P[0].x)*(P[1].y-P[0].y))/2;}
+function angAt(P0,Q,R){
+  var ux=Q.x-P0.x,uy=Q.y-P0.y,vx=R.x-P0.x,vy=R.y-P0.y;
+  var c=(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy));
+  return Math.acos(clamp(c,-1,1))*180/Math.PI;
+}
+function geom(P){
+  var A=P[0],B=P[1],C=P[2];
+  var a=vlen(sub(B,C))/PX,b=vlen(sub(A,C))/PX,c=vlen(sub(A,B))/PX;
+  var raw=[angAt(A,B,C),angAt(B,C,A),angAt(C,A,B)];
+  var fl=raw.map(Math.floor);
+  var rem=180-fl.reduce(function(s,v){return s+v;},0);
+  var order=raw.map(function(v,i){return [v-Math.floor(v),i];}).sort(function(x,y){return y[0]-x[0];});
+  for(var k=0;k<rem&&k<3;k++)fl[order[k][1]]++;
+  return {a:a,b:b,c:c,deg:fl};
+}
+function classify(g){
+  var L=[g.c,g.a,g.b];
+  function e(x,y){return Math.abs(x-y)<=TOL;}
+  var ab=e(L[0],L[1]),bc=e(L[1],L[2]),ca=e(L[0],L[2]);
+  var sides=(ab&&bc&&ca)?'eq':((ab||bc||ca)?'iso':'sca');
+  var mx=Math.max.apply(null,g.deg);
+  var angles=g.deg.indexOf(90)>=0?'right':(mx>90?'obt':'acu');
+  return {sides:sides,angles:angles,eq:[ab||ca,ab||bc,bc||ca]};
+}
+
+/* ---------- draggable triangle ---------- */
+function Tri(svg,o){
+  var S={pts:o.pts.map(function(p){return {x:p.x,y:p.y};}),show:Object.assign({sides:false,angles:false,vertices:true,names:false,ticks:false},o.show),g:null};
+  mk('rect',{x:0,y:0,width:W,height:H,fill:'url(#cm)'},svg);
+  var poly=mk('polygon',{},svg);
+  var gDyn=mk('g',{},svg);
+  var gV=mk('g',{},svg);
+  var vs=[0,1,2].map(function(i){
+    var g=mk('g',{},gV);
+    var dot=mk('circle',{r:12},g);
+    var lab=mk('text',{'text-anchor':'middle'},g);lab.setAttribute('class','vlab');lab.textContent=NM[i];
+    var hit=mk('circle',{r:26,tabindex:'0',role:'button','aria-label':'முனை '+NM[i]+' / Vertex '+NM[i]+' - drag or use arrow keys'},g);
+    hit.setAttribute('class','hit');
+    return {dot:dot,lab:lab,hit:hit};
+  });
+  var drag=-1;
+  function toSvg(e){var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+  function tryMove(i,x,y){
+    x=clamp(Math.round(x/SNAP)*SNAP,MG,W-MG);y=clamp(Math.round(y/SNAP)*SNAP,MG,H-MG);
+    if(x===S.pts[i].x&&y===S.pts[i].y)return;
+    var np=S.pts.map(function(p){return {x:p.x,y:p.y};});np[i]={x:x,y:y};
+    if(areaOf(np)<o.minArea)return;
+    S.pts=np;draw(true);
+  }
+  vs.forEach(function(v,i){
+    v.hit.addEventListener('pointerdown',function(e){drag=i;try{v.hit.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+    v.hit.addEventListener('pointermove',function(e){if(drag!==i)return;var q=toSvg(e);tryMove(i,q.x,q.y);});
+    function end(){if(drag===i)drag=-1;}
+    v.hit.addEventListener('pointerup',end);v.hit.addEventListener('pointercancel',end);
+    v.hit.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
+    v.hit.addEventListener('keydown',function(e){
+      var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(!d)return;e.preventDefault();tryMove(i,S.pts[i].x+d[0]*SNAP,S.pts[i].y+d[1]*SNAP);
+    });
+  });
+  function angle(i,g){
+    var P=S.pts,V=P[i],Q=P[(i+1)%3],R=P[(i+2)%3];
+    var uq=unit(sub(Q,V)),ur=unit(sub(R,V)),deg=g.deg[i],r=28,col=COLV[i];
+    if(deg===90){
+      var s=18,p1={x:V.x+uq.x*s,y:V.y+uq.y*s},p2={x:V.x+(uq.x+ur.x)*s,y:V.y+(uq.y+ur.y)*s},p3={x:V.x+ur.x*s,y:V.y+ur.y*s};
+      var sq=mk('polygon',{points:[V,p1,p2,p3].map(function(p){return p.x+','+p.y;}).join(' ')},gDyn);
+      sq.style.cssText='fill:'+col+';fill-opacity:.28;stroke:'+col+';stroke-width:2';
+    }else{
+      var a={x:V.x+uq.x*r,y:V.y+uq.y*r},b={x:V.x+ur.x*r,y:V.y+ur.y*r};
+      var sw=(uq.x*ur.y-uq.y*ur.x)>0?1:0;
+      var pa=mk('path',{d:'M'+V.x+' '+V.y+'L'+a.x+' '+a.y+'A'+r+' '+r+' 0 0 '+sw+' '+b.x+' '+b.y+'Z'},gDyn);
+      pa.style.cssText='fill:'+col+';fill-opacity:.28;stroke:'+col+';stroke-width:2';
+    }
+    var bis=unit({x:uq.x+ur.x,y:uq.y+ur.y}),d=r+(deg<40?26:18);
+    txt(gDyn,V.x+bis.x*d,V.y+bis.y*d+4,deg+'°','lbl','fill:'+col);
+  }
+  function sideEnds(i){var P=S.pts;return [P[i],P[(i+1)%3]];}
+  function tick(i){
+    var e=sideEnds(i),m={x:(e[0].x+e[1].x)/2,y:(e[0].y+e[1].y)/2},u=unit(sub(e[1],e[0])),n={x:-u.y,y:u.x};
+    var l=mk('line',{x1:m.x-n.x*8,y1:m.y-n.y*8,x2:m.x+n.x*8,y2:m.y+n.y*8},gDyn);
+    l.style.cssText='stroke:var(--ink);stroke-width:3;stroke-linecap:round';
+  }
+  var SN=['AB','BC','CA'];
+  function sideLabel(i,g,cen){
+    var e=sideEnds(i),m={x:(e[0].x+e[1].x)/2,y:(e[0].y+e[1].y)/2},u=unit(sub(e[1],e[0])),n={x:-u.y,y:u.x};
+    if(n.x*(m.x-cen.x)+n.y*(m.y-cen.y)<0){n.x=-n.x;n.y=-n.y;}
+    var len=[g.c,g.a,g.b][i];
+    txt(gDyn,m.x+n.x*20,m.y+n.y*20+4,(S.show.names?SN[i]+' = ':'')+f1(len)+' cm','lbl');
+  }
+  function draw(user){
+    var P=S.pts,g=geom(P);S.g=g;
+    var cen={x:(P[0].x+P[1].x+P[2].x)/3,y:(P[0].y+P[1].y+P[2].y)/3};
+    poly.setAttribute('points',P.map(function(p){return p.x+','+p.y;}).join(' '));
+    poly.style.cssText='fill:var(--tri);stroke:var(--ink);stroke-linejoin:round;stroke-width:'+(S.show.sides?4.5:2.5);
+    gDyn.textContent='';
+    var cl=classify(g);
+    var i;
+    if(S.show.angles)for(i=0;i<3;i++)angle(i,g);
+    if(S.show.ticks)for(i=0;i<3;i++)if(cl.eq[i])tick(i);
+    if(S.show.sides)for(i=0;i<3;i++)sideLabel(i,g,cen);
+    vs.forEach(function(v,j){
+      var p=P[j];
+      v.dot.setAttribute('cx',p.x);v.dot.setAttribute('cy',p.y);
+      v.dot.setAttribute('r',S.show.vertices?12:6);
+      v.dot.style.cssText='stroke:var(--card);stroke-width:2;fill:'+(S.show.vertices?COLV[j]:'var(--ink)');
+      v.lab.setAttribute('x',p.x);v.lab.setAttribute('y',p.y+4.5);
+      v.lab.style.display=S.show.vertices?'':'none';
+      v.hit.setAttribute('cx',p.x);v.hit.setAttribute('cy',p.y);
+    });
+    if(o.onChange)o.onChange(S,g,cl,!!user);
+  }
+  draw(false);
+  return {S:S,draw:draw,
+    setPts:function(p,user){S.pts=p.map(function(q){return {x:q.x,y:q.y};});draw(!!user);},
+    toggle:function(k){S.show[k]=!S.show[k];draw(false);}};
+}
+function P3(a,b,c,d,e,f){return [{x:a,y:b},{x:c,y:d},{x:e,y:f}];}
+
+/* ---------- lesson 1 ---------- */
+var t1=Tri($('#svg1'),{
+  pts:P3(70,250,330,230,190,70),minArea:600,
+  show:{sides:true,vertices:true,angles:false,names:true},
+  onChange:function(S,g){
+    $('#v-sides').textContent='AB '+f1(g.c)+' · BC '+f1(g.a)+' · CA '+f1(g.b)+' cm';
+    $('#v-ang').textContent='∠A '+g.deg[0]+'° · ∠B '+g.deg[1]+'° · ∠C '+g.deg[2]+'°';
+  }
+});
+$$('#s1 .tcard').forEach(function(b){
+  b.addEventListener('click',function(){var k=b.getAttribute('data-layer');t1.toggle(k);b.setAttribute('aria-pressed',String(t1.S.show[k]));});
+});
+
+/* ---------- lesson 2 ---------- */
+var fan={svg:$('#fan'),t:0,raf:0,deg:[62,55,63]};
+var slider=$('#fanT'),fanBtn=$('#fanBtn');
+function drawFan(){
+  var svg=fan.svg,deg=fan.deg;svg.textContent='';
+  var t=fan.t,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  var cy=180,r=80,cxF=220,xs=[70,220,370];
+  mk('rect',{x:0,y:0,width:440,height:230,fill:'url(#cm)'},svg);
+  var bl=mk('line',{x1:16,y1:cy,x2:424,y2:cy},svg);bl.style.cssText='stroke:var(--ink);stroke-width:2.5;stroke-linecap:round';
+  var s=180;
+  for(var i=0;i<3;i++){
+    var fs=s,fe=s-deg[i];s=fe;
+    var is=90+deg[i]/2,ts=is+(fs-is)*e,te=ts-deg[i];
+    var cx=xs[i]+(cxF-xs[i])*e;
+    var p1=pol(cx,cy,r,ts),p2=pol(cx,cy,r,te);
+    var path=mk('path',{d:'M'+cx+' '+cy+'L'+p1.x+' '+p1.y+'A'+r+' '+r+' 0 0 1 '+p2.x+' '+p2.y+'Z'},svg);
+    path.style.cssText='fill:'+COLV[i]+';fill-opacity:.3;stroke:'+COLV[i]+';stroke-width:2';
+    var mid=pol(cx,cy,r*.62,(ts+te)/2);
+    txt(svg,mid.x,mid.y+4,deg[i]+'°','lbl','fill:'+COLV[i]);
+    txt(svg,cx,cy+24,NM[i],'lbl','fill:'+COLV[i]+';opacity:'+(1-e));
+  }
+  var o=Math.max(0,(e-.9)*10);
+  if(o>0){
+    var arc=mk('path',{d:'M'+(cxF-r-16)+' '+cy+'A'+(r+16)+' '+(r+16)+' 0 0 1 '+(cxF+r+16)+' '+cy},svg);
+    arc.style.cssText='fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5;opacity:'+o;
+    txt(svg,cxF,cy-r-26,'180°','lbl','font-size:18px;opacity:'+o);
+  }
+}
+function syncFan(){
+  slider.value=Math.round(fan.t*100);drawFan();
+  fanBtn.innerHTML=fan.t>=.5?bi('மீண்டும் பிரி','Separate again'):bi('கோணங்களை இணை','Join the angles');
+}
+function animateFan(target){
+  cancelAnimationFrame(fan.raf);
+  if(reduce){fan.t=target;syncFan();return;}
+  var from=fan.t,t0=performance.now(),dur=1200*Math.abs(target-from)+150;
+  (function step(now){
+    var k=Math.min(1,(now-t0)/dur);fan.t=from+(target-from)*k;syncFan();
+    if(k<1)fan.raf=requestAnimationFrame(step);
+  })(t0);
+}
+slider.addEventListener('input',function(){cancelAnimationFrame(fan.raf);fan.t=slider.value/100;syncFan();});
+fanBtn.addEventListener('click',function(){animateFan(fan.t<.5?1:0);});
+var t2=Tri($('#svg2'),{
+  pts:P3(90,250,340,250,230,80),minArea:600,
+  show:{angles:true,vertices:true,sides:false},
+  onChange:function(S,g){
+    fan.deg=g.deg.slice();
+    var d=g.deg;
+    $('#sum').innerHTML='∠A + ∠B + ∠C<br><span style="color:var(--a)">'+d[0]+'°</span> + <span style="color:var(--b)">'+d[1]+'°</span> + <span style="color:var(--c)">'+d[2]+'°</span> = <b>'+(d[0]+d[1]+d[2])+'°</b>';
+    syncFan();
+  }
+});
+
+/* ---------- lesson 3 ---------- */
+var SIDE={
+  eq:{n:['சமபக்க முக்கோணம்','Equilateral triangle'],d:['மூன்று பக்கங்களும் சமம்','All three sides are equal']},
+  iso:{n:['இருசமபக்க முக்கோணம்','Isosceles triangle'],d:['இரு பக்கங்கள் சமம்','Two sides are equal']},
+  sca:{n:['அசமபக்க முக்கோணம்','Scalene triangle'],d:['எந்த இரு பக்கங்களும் சமமில்லை','No two sides are equal']}
+};
+var ANG={
+  acu:{n:['குறுங்கோண முக்கோணம்','Acute-angled triangle'],d:['மூன்று கோணங்களும் 90°-ஐ விடக் குறைவு','All three angles are less than 90°']},
+  right:{n:['செங்கோண முக்கோணம்','Right-angled triangle'],d:['ஒரு கோணம் சரியாக 90°','One angle is exactly 90°']},
+  obt:{n:['விரிகோண முக்கோணம்','Obtuse-angled triangle'],d:['ஒரு கோணம் 90°-ஐ விட அதிகம்','One angle is more than 90°']}
+};
+var GOALS=[
+  ['eq',['சமபக்கம்','Equilateral'],P3(140,240,300,240,220,100)],
+  ['iso',['இருசமபக்கம்','Isosceles'],P3(120,240,320,240,220,100)],
+  ['sca',['அசமபக்கம்','Scalene'],P3(100,250,340,230,190,80)],
+  ['acu',['குறுங்கோணம்','Acute'],P3(100,250,300,250,260,90)],
+  ['right',['செங்கோணம்','Right'],P3(120,240,280,240,120,120)],
+  ['obt',['விரிகோணம்','Obtuse'],P3(100,240,260,240,60,140)]
+];
+var done={};
+var goalsEl=$('#goals');
+GOALS.forEach(function(g){
+  var b=document.createElement('button');b.type='button';b.className='goal';b.setAttribute('data-goal',g[0]);b.innerHTML=bi(g[1][0],g[1][1]);
+  b.addEventListener('click',function(){t3.setPts(g[2],false);});
+  goalsEl.appendChild(b);
+});
+function updateGoals(){
+  var n=0;
+  $$('.goal').forEach(function(b){var k=b.getAttribute('data-goal');var d=!!done[k];b.classList.toggle('done',d);if(d)n++;});
+  $('#goalCount').innerHTML=bi(n+' / 6 உருவாக்கினீர்கள்',n+' / 6 built');
+  var m=$('#goalMsg');
+  if(n===6){m.hidden=false;m.innerHTML=bi('அருமை! ஆறு வகை முக்கோணங்களையும் நீங்களே உருவாக்கிவிட்டீர்கள்.','Great work! You built all six kinds of triangle yourself.');}
+  else m.hidden=true;
+}
+var t3=Tri($('#svg3'),{
+  pts:P3(100,250,340,230,190,80),minArea:600,
+  show:{sides:true,vertices:true,angles:true,ticks:true},
+  onChange:function(S,g,cl,user){
+    var a=SIDE[cl.sides],b=ANG[cl.angles];
+    $('#r-sides').innerHTML=bi(a.n[0],a.n[1]);$('#d-sides').innerHTML=bi(a.d[0],a.d[1]);
+    $('#r-ang').innerHTML=bi(b.n[0],b.n[1]);$('#d-ang').innerHTML=bi(b.d[0],b.d[1]);
+    $('#n3').textContent='AB '+f1(g.c)+' · BC '+f1(g.a)+' · CA '+f1(g.b)+' cm';
+    if(user){done[cl.sides]=true;done[cl.angles]=true;}
+    updateGoals();
+  }
+});
+
+/* ---------- lesson 4 ---------- */
+function sticks(){
+  var v=[+$('#la').value,+$('#lb').value,+$('#lc').value],names=['a','b','c'];
+  names.forEach(function(n,i){$('#o'+n).textContent=v[i]+' cm';});
+  var svg=$('#svg4');svg.textContent='';
+  mk('rect',{x:0,y:0,width:440,height:400,fill:'url(#cm)'},svg);
+  var SC=38,i;
+  v.forEach(function(len,i){
+    var y=26+i*30;
+    var c=mk('circle',{cx:20,cy:y,r:11},svg);c.style.fill=COLV[i];
+    txt(svg,20,y+4.5,names[i],'vlab');
+    var bar=mk('rect',{x:42,y:y-7,width:len*SC,height:14,rx:7},svg);bar.style.fill=COLV[i];
+    txt(svg,42+len*SC+8,y+4.5,len+' cm','lbl','text-anchor:start');
+  });
+  var idx=[0,1,2].sort(function(x,y){return v[y]-v[x];});
+  var Li=idx[0],pi=idx[1],qi=idx[2],L=v[Li],p=v[pi],q=v[qi];
+  var ok=p+q>L,baseY=372;
+  function seg(a,b,k,w){var l=mk('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y},svg);l.style.cssText='stroke:'+COLV[k]+';stroke-width:'+(w||9)+';stroke-linecap:round';}
+  if(ok){
+    var ax=(L*L+p*p-q*q)/(2*L),h=Math.sqrt(Math.max(0,p*p-ax*ax));
+    var s=Math.min(SC,h>0?240/h:SC,400/L),x0=(440-L*s)/2;
+    var P0={x:x0,y:baseY},P1={x:x0+L*s,y:baseY},A={x:x0+ax*s,y:baseY-h*s};
+    var tri=mk('polygon',{points:[P0,P1,A].map(function(z){return z.x+','+z.y;}).join(' ')},svg);
+    tri.style.cssText='fill:var(--tri);stroke:none';
+    seg(P0,P1,Li);seg(P0,A,pi);seg(P1,A,qi);
+    var cen={x:(P0.x+P1.x+A.x)/3,y:(P0.y+P1.y+A.y)/3};
+    [[P0,P1,Li],[P0,A,pi],[P1,A,qi]].forEach(function(z){
+      var m={x:(z[0].x+z[1].x)/2,y:(z[0].y+z[1].y)/2},u=unit(sub(z[1],z[0])),n={x:-u.y,y:u.x};
+      if(n.x*(m.x-cen.x)+n.y*(m.y-cen.y)<0){n.x=-n.x;n.y=-n.y;}
+      txt(svg,m.x+n.x*20,m.y+n.y*20+4.5,names[z[2]]+' = '+v[z[2]],'lbl','fill:'+COLV[z[2]]);
+    });
+  }else{
+    var s2=Math.min(SC,400/L),x1=(440-L*s2)/2,x2=x1+L*s2,y2=baseY-34;
+    seg({x:x1,y:baseY},{x:x2,y:baseY},Li);
+    txt(svg,(x1+x2)/2,baseY+24,names[Li]+' = '+L,'lbl','fill:'+COLV[Li]);
+    seg({x:x1,y:y2},{x:x1+p*s2,y:y2},pi);
+    seg({x:x2-q*s2,y:y2},{x:x2,y:y2},qi);
+    txt(svg,x1+p*s2/2,y2+26,names[pi]+' = '+p,'lbl','fill:'+COLV[pi]);
+    txt(svg,x2-q*s2/2,y2+26,names[qi]+' = '+q,'lbl','fill:'+COLV[qi]);
+    var gap=L-p-q,gx1=x1+p*s2,gx2=x2-q*s2,gm=(gx1+gx2)/2;
+    if(gap>0.001){
+      var gl=mk('line',{x1:gx1,y1:y2,x2:gx2,y2:y2},svg);gl.style.cssText='stroke:var(--bad);stroke-width:3;stroke-dasharray:6 5';
+    }else{
+      var gc=mk('circle',{cx:gx1,cy:y2,r:6},svg);gc.style.cssText='fill:none;stroke:var(--bad);stroke-width:3';
+    }
+    txt(svg,gm,y2-30,'இடைவெளி '+f1(gap)+' cm','lbl ta','fill:var(--bad)');
+    txt(svg,gm,y2-14,'gap '+f1(gap)+' cm','lbl en','fill:var(--bad)');
+  }
+  var pairs=[[0,1,2],[1,2,0],[0,2,1]];
+  $('#checks').innerHTML=pairs.map(function(z){
+    var sum=v[z[0]]+v[z[1]],good=sum>v[z[2]];
+    return '<li class="'+(good?'ok':'bad')+'"><span class="ic">'+(good?'✔':'✘')+'</span><span>'+names[z[0]]+' + '+names[z[1]]+' = '+sum+' '+(good?'>':'≤')+' '+names[z[2]]+' = '+v[z[2]]+'</span></li>';
+  }).join('');
+  var bn=$('#banner');bn.className='msg'+(ok?'':' bad');
+  bn.innerHTML=ok?bi('✔ இந்தக் குச்சிகளால் முக்கோணம் அமையும்!','✔ These sticks make a triangle!'):bi('✘ இந்தக் குச்சிகளால் முக்கோணம் அமையாது','✘ These sticks cannot make a triangle');
+  $('#why').innerHTML=ok?bi('இரு குறுகிய குச்சிகளின் கூடுதல் நீளமான குச்சியை விட அதிகம்; எனவே அவற்றின் முனைகள் ஒரு புள்ளியில் சந்திக்கின்றன.','The two shorter sticks together are longer than the longest stick, so their ends meet at a point.'):bi('இரு குறுகிய குச்சிகளின் கூடுதல் நீளமான குச்சியை விட அதிகமில்லை; எனவே அவற்றின் முனைகள் சந்திக்கவே முடியாது.','The two shorter sticks together are not longer than the longest stick, so their ends can never meet.');
+}
+['la','lb','lc'].forEach(function(id){$('#'+id).addEventListener('input',sticks);});
+$$('[data-set]').forEach(function(b){b.addEventListener('click',function(){
+  var z=b.getAttribute('data-set').split(',');$('#la').value=z[0];$('#lb').value=z[1];$('#lc').value=z[2];sticks();
+});});
+sticks();
+
+/* ---------- lesson 5 ---------- */
+var QZ=[
+  {q:['ஒரு முக்கோணத்திற்கு எத்தனை பக்கங்கள் உள்ளன?','How many sides does a triangle have?'],o:[['2','2'],['3','3'],['4','4'],['5','5']],a:1,
+   x:['முக்கோணம் என்பது மூன்று கோட்டுத்துண்டுகளால் அமைந்த மூடிய வடிவம்.','A triangle is a closed shape made of three line segments.']},
+  {q:['ஒரு முக்கோணத்தின் இரு கோணங்கள் 50° மற்றும் 60°. மூன்றாம் கோணம் என்ன?','Two angles of a triangle are 50° and 60°. What is the third angle?'],o:[['60°','60°'],['70°','70°'],['80°','80°'],['90°','90°']],a:1,
+   x:['180° − (50° + 60°) = 70°','180° − (50° + 60°) = 70°']},
+  {q:['மூன்று பக்கங்களும் சமமாக உள்ள முக்கோணத்தின் பெயர் என்ன?','What is a triangle with all three sides equal called?'],o:[['சமபக்க முக்கோணம்','Equilateral'],['இருசமபக்க முக்கோணம்','Isosceles'],['அசமபக்க முக்கோணம்','Scalene'],['செங்கோண முக்கோணம்','Right-angled']],a:0,
+   x:['"சம" என்றால் சமம்; மூன்று பக்கங்களும் சமம் என்பதால் சமபக்க முக்கோணம்.','All three sides are equal, so it is an equilateral triangle.']},
+  {q:['2 செ.மீ, 3 செ.மீ, 6 செ.மீ நீளக் குச்சிகளால் முக்கோணம் அமையுமா?','Can sticks of 2 cm, 3 cm and 6 cm make a triangle?'],o:[['ஆம்','Yes'],['இல்லை','No']],a:1,
+   x:['2 + 3 = 5, இது 6-ஐ விட அதிகமில்லை. எனவே அமையாது.','2 + 3 = 5, which is not more than 6. So it cannot.']},
+  {q:['ஒரு கோணம் 90° உள்ள முக்கோணத்தின் பெயர் என்ன?','What is a triangle with one angle of 90° called?'],o:[['குறுங்கோண','Acute-angled'],['செங்கோண','Right-angled'],['விரிகோண','Obtuse-angled'],['சமபக்க','Equilateral']],a:1,
+   x:['90° கோணம் செங்கோணம் எனப்படும்.','A 90° angle is a right angle.']},
+  {q:['சமபக்க முக்கோணத்தின் ஒவ்வொரு கோணமும் எவ்வளவு?','How big is each angle of an equilateral triangle?'],o:[['30°','30°'],['45°','45°'],['60°','60°'],['90°','90°']],a:2,
+   x:['மூன்று கோணங்களும் சமம்; 180° ÷ 3 = 60°.','The three angles are equal, so 180° ÷ 3 = 60°.']}
+];
+var qs={score:0,answered:0};
+function scoreText(){$('#score').innerHTML=bi('மதிப்பெண்: '+qs.score+' / '+QZ.length,'Score: '+qs.score+' / '+QZ.length);}
+function buildQuiz(){
+  qs.score=0;qs.answered=0;
+  var box=$('#quiz');box.innerHTML='';$('#quizMsg').hidden=true;
+  QZ.forEach(function(it,qi){
+    var d=document.createElement('div');d.className='qcard';
+    d.innerHTML='<div class="qn">'+(qi+1)+'</div><div class="qb"><div class="qq bi">'+bi(it.q[0],it.q[1])+'</div><div class="opts"></div><div class="fb bi" hidden></div></div>';
+    var opts=$('.opts',d),fb=$('.fb',d),btns=[];
+    it.o.forEach(function(op,oi){
+      var b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=bi(op[0],op[1]);
+      b.addEventListener('click',function(){
+        if(fb.hidden===false)return;
+        var good=oi===it.a;
+        btns.forEach(function(x,xi){x.disabled=true;if(xi===it.a)x.classList.add('right');});
+        if(!good)b.classList.add('wrong');
+        fb.hidden=false;
+        fb.innerHTML='<strong>'+bi(good?'சரி!':'மீண்டும் யோசிப்போம்.',good?'Correct!':'Not quite.')+'</strong>'+bi(it.x[0],it.x[1]);
+        qs.answered++;if(good)qs.score++;scoreText();
+        if(qs.answered===QZ.length){
+          var m=$('#quizMsg');m.hidden=false;m.className='msg'+(qs.score>=4?'':' bad');
+          m.innerHTML=qs.score===QZ.length?bi('அருமை! எல்லாம் சரி.','Excellent! All correct.'):(qs.score>=4?bi('நன்று! மேலே உள்ள பாடங்களை மீண்டும் முயன்று பாருங்கள்.','Well done! Try the lessons above again to master the rest.'):bi('பாடங்களுக்குத் திரும்பிப் பொத்தான்களுடன் விளையாடுங்கள், பிறகு மீண்டும் முயலுங்கள்.','Go back to the lessons, play with the dots, then try again.'));
+        }
+      });
+      btns.push(b);opts.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+  scoreText();
+}
+$('#quizReset').addEventListener('click',buildQuiz);
+buildQuiz();
+})();
+</script>
+
+</body></html>
